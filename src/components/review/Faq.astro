@@ -1,0 +1,28 @@
+---
+export interface Props {
+  faq: { pergunta: string; resposta: string }[];
+  titulo?: string;
+}
+const { faq, titulo = 'Perguntas frequentes' } = Astro.props;
+---
+
+{
+  faq.length > 0 && (
+    <section aria-labelledby="faq-titulo">
+      <h2 id="faq-titulo" class="h2">{titulo}</h2>
+      <div class="mt-6 divide-y divide-linha border-y border-linha">
+        {faq.map((f) => (
+          <details class="group py-1">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-4 text-[1.05rem] font-medium [&::-webkit-details-marker]:hidden">
+              {f.pergunta}
+              <span aria-hidden="true" class="grid size-7 shrink-0 place-items-center rounded-full border border-linha transition-transform group-open:rotate-45">
+                +
+              </span>
+            </summary>
+            <p class="pb-5 text-tinta-2">{f.resposta}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  )
+}

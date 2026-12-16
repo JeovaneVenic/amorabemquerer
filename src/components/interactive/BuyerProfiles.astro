@@ -1,0 +1,93 @@
+---
+/**
+ * Perfis de comprador. Reordena as fichas do ranking (elementos [data-ficha] dentro de [data-fichas])
+ * e avisa a tabela comparativa pelo evento `perfil-comprador`.
+ * A ordem de cada perfil vem do arquivo do ranking (campo `perfis`), não do código.
+ */
+import { PERFIL_ROTULO } from '../../lib/scoring.ts';
+
+export interface Props {
+  perfis: { id: keyof typeof PERFIL_ROTULO; ordem: string[]; motivo: string }[];
+}
+const { perfis } = Astro.props;
+---
+
+{
+  perfis.length > 0 && (
+    <div data-perfis class="rounded-3xl border border-linha bg-papel-2 p-5 sm:p-6">
+      <fieldset>
+        <legend class="font-serif text-[1.35rem]">Qual é o seu caso?</legend>
+        <p class="meta mt-1">A lista e a tabela se reorganizam para o seu perfil.</p>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <label class="perfil">
+            <input type="radio" name="perfil" value="" checked class="sr-only" />
+            <span>Nossa ordem</span>
+          </label>
+          {perfis.map((p) => (
+            <label class="perfil">
+              <input
+                type="radio"
+                name="perfil"
+                value={p.id}
+                data-ordem={JSON.stringify(p.ordem)}
+                data-motivo={p.motivo}
+                data-rotulo={PERFIL_ROTULO[p.id]}
+                class="sr-only"
+              />
+              <span>{PERFIL_ROTULO[p.id]}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <p data-motivo aria-live="polite" class="mt-3 min-h-[1.5em] text-[0.92rem] text-tinta-2" />
+    </div>
+  )
+}
+
+<style>
+  .perfil span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.6rem;
+    padding: 0.5rem 1.1rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--linha);
+    background: var(--cartao);
+    cursor: pointer;
+    font-weight: 550;
+    font-size: 0.95rem;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+  .perfil span:hover {
+    border-color: var(--tinta);
+  }
+  .perfil input:checked + span {
+    background: var(--tinta);
+    border-color: var(--tinta);
+    color: var(--papel);
+  }
+  .perfil input:focus-visible + span {
+    outline: 3px solid var(--marca);
+    outline-offset: 2px;
+  }
+</style>
+
+<script>
+  const caixa = document.querySelector<HTMLElement>('[data-perfis]');
+  if (caixa) {
+    const motivo = caixa.querySelector<HTMLElement>('[data-motivo]')!;
+    const lista = document.querySelector<HTMLElement>('[data-fichas]');
+    caixa.addEventListener('change', (e) => {
+      const r = e.target as HTMLInputElement;
+      const ids: string[] | null = r.dataset.ordem ? JSON.parse(r.dataset.ordem) : null;
+      motivo.textContent = r.dataset.motivo ?? '';
+      lista?.querySelectorAll<HTMLElement>('[data-ficha]').forEach((el) => {
+        const i = ids ? ids.indexOf(el.dataset.ficha!) : Number(el.dataset.posicao);
+        el.style.order = String(i < 0 ? 99 : i);
+        const n = el.querySelector<HTMLElement>('[data-numero]');
+        if (n) n.textContent = String((i < 0 ? 99 : i) + 1);
+      });
+      document.dispatchEvent(new CustomEvent('perfil-comprador', { detail: { ids, rotulo: r.dataset.rotulo ?? '' } }));
+    });
+  }
+</script>

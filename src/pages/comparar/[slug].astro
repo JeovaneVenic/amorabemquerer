@@ -1,0 +1,138 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/layout/PageHeader.astro';
+import Newsletter from '../../components/layout/Newsletter.astro';
+import ProductImage from '../../components/review/ProductImage.astro';
+import Faq from '../../components/review/Faq.astro';
+import ScoreChip from '../../components/review/ScoreChip.astro';
+import BotoesCompra from '../../components/affiliate/BotoesCompra.astro';
+import { categoria, produto } from '../../lib/content.ts';
+import { formatarNota, notaDo, notaGeral } from '../../lib/scoring.ts';
+import { breadcrumbs, faqPage } from '../../lib/jsonld.ts';
+
+export async function getStaticPaths() {
+  const comps = await getCollection('comparativos');
+  return comps.map((c) => ({ params: { slug: c.id }, props: { comp: c } }));
+}
+
+const { comp } = Astro.props;
+const c = comp.data;
+const { Content } = await render(comp);
+const cat = await categoria(c.categoria);
+const A = await produto(c.produtoA);
+const B = await produto(c.produtoB);
+const lados = { a: A, b: B } as const;
+const vitA = c.criterios.filter((x) => x.vencedor === 'a').length;
+const vitB = c.criterios.filter((x) => x.vencedor === 'b').length;
+
+const migalhas = [
+  { nome: 'Início', href: '/' },
+  { nome: cat.data.nome, href: `/categoria/${cat.id}` },
+  { nome: `${A.data.nome.replace(/ \(EXEMPLO\)/, '')} vs ${B.data.nome.replace(/ \(EXEMPLO\)/, '')}`, href: `/comparar/${comp.id}` },
+];
+---
+
+<Base
+  titulo={c.titulo}
+  descricao={c.descricao}
+  tipo="article"
+  afiliados
+  noindex={c.exemplo}
+  atualizadoEm={c.atualizadoEm}
+  jsonld={[breadcrumbs(Astro.site!, migalhas), faqPage(c.faq)]}
+>
+  <article data-pagefind-body>
+    <PageHeader titulo={c.titulo} descricao={c.descricao} migalhas={migalhas} exemplo={c.exemplo} atualizadoEm={c.atualizadoEm} revisadoPor={c.revisadoPor} />
+
+    <section aria-label="Duelo" class="mx-auto max-w-7xl px-5 sm:px-8">
+      <div class="relative grid grid-cols-2 gap-3 sm:gap-8">
+        {
+          (['a', 'b'] as const).map((lado) => {
+            const e = lados[lado];
+            const p = e.data;
+            const n = notaGeral(p.notas);
+            const vit = lado === 'a' ? vitA : vitB;
+            return (
+              <div class="flex flex-col">
+                <ProductImage nome={p.nome} marca={p.marca} alt={p.imagem?.alt ?? p.nome} oficial={p.imagem?.oficial} prioridade />
+                <p class="meta mt-5">{lado === 'a' ? 'De um lado' : 'Do outro'}</p>
+                <h2 class="mt-1 text-[clamp(1.25rem,0.9rem+1.6vw,2.2rem)]">
+                  <a href={`/produto/${e.id}`} class="hover:underline">{p.nome}</a>
+                </h2>
+                <div class="mt-4"><ScoreChip nota={n} tamanho="g" contar /></div>
+                <p class="meta mt-1">Vence em {vit} de {c.criterios.length} critérios</p>
+                <div class="mt-auto pt-5"><BotoesCompra produto={p} /></div>
+              </div>
+            );
+          })
+        }
+        <span aria-hidden="true" class="absolute top-[18%] left-1/2 grid size-12 -translate-x-1/2 place-items-center rounded-full border-4 border-papel bg-destaque text-[1.1rem] font-extrabold text-sobre-destaque sm:size-16 sm:text-[1.4rem]">VS</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="criterios" class="mx-auto mt-24 max-w-7xl px-5 sm:px-8">
+      <h2 id="criterios" class="h2">Quem vence em cada critério</h2>
+      <ul class="mt-8 divide-y divide-linha border-y border-linha">
+        {
+          c.criterios.map((x) => {
+            const nA = notaDo(A.data.notas, x.criterio);
+            const nB = notaDo(B.data.notas, x.criterio);
+            const nome = x.vencedor === 'empate' ? 'Empate' : lados[x.vencedor].data.nome;
+            return (
+              <li class="grid grid-cols-1 gap-3 py-6 md:grid-cols-[12rem_minmax(0,1fr)_minmax(0,2fr)] md:items-center md:gap-8">
+                <h3 class="font-sans text-[1.05rem] font-semibold">{x.criterio}</h3>
+                <p class="flex items-center gap-3">
+                  <span class:list={['carimbo', x.vencedor === 'empate' && 'carimbo-exemplo']}>
+                    {x.vencedor === 'empate' ? 'Empate' : `Vence ${x.vencedor.toUpperCase()}`}
+                  </span>
+                  {nA !== undefined && nB !== undefined && (
+                    <span class="meta tabular-nums">
+                      {formatarNota(nA)} × {formatarNota(nB)}
+                    </span>
+                  )}
+                </p>
+                <p class="text-tinta-2"><span class="sr-only">{nome}: </span>{x.motivo}</p>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="perfis" class="mx-auto mt-24 max-w-7xl px-5 sm:px-8">
+      <h2 id="perfis" class="h2">Qual comprar, pelo seu perfil</h2>
+      <div class="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+        {
+          c.perfis.map((x) => {
+            const e = lados[x.escolha];
+            return (
+              <div class="cartao inclina p-6">
+                <p class="text-[1.2rem] leading-snug font-bold">“{x.perfil}”</p>
+                <p class="mt-4 font-semibold">Leve o <a href={`/produto/${e.id}`} class="link-sublinhado">{e.data.nome}</a></p>
+                <p class="mt-2 text-[0.95rem] text-tinta-2">{x.motivo}</p>
+              </div>
+            );
+          })
+        }
+      </div>
+    </section>
+
+    <section aria-labelledby="veredito" class="mx-auto mt-24 max-w-7xl px-5 sm:px-8">
+      <div class="rounded-2xl border-2 border-marca-fundo bg-marca-suave p-7 sm:p-10">
+        <h2 id="veredito" class="text-[1rem] font-bold text-marca-escura">Veredito</h2>
+        <p class="mt-3 max-w-[40em] text-[clamp(1.25rem,1.05rem+0.8vw,1.7rem)] leading-snug font-semibold">{c.veredito}</p>
+      </div>
+    </section>
+
+    <div class="prosa mx-auto mt-20 px-5 sm:px-8">
+      <Content />
+      <p><a href={`/duelo?a=${A.id}&b=${B.id}`}>Monte outro duelo com qualquer produto do site</a>.</p>
+    </div>
+
+    <div class="mx-auto mt-20 max-w-[48rem] px-5 sm:px-8">
+      <Faq faq={c.faq} />
+    </div>
+  </article>
+  <div class="mx-auto mt-20 max-w-[48rem] px-5 sm:px-8"><Newsletter /></div>
+</Base>

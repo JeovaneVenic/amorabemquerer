@@ -1,0 +1,18 @@
+---
+import { faixaNota, formatarNota, FAIXA_NOTA_ROTULO } from '../../lib/scoring.ts';
+export interface Props {
+  nota: number;
+  tamanho?: 'p' | 'm' | 'g';
+  rotulo?: boolean;
+  contar?: boolean;
+}
+const { nota, tamanho = 'm', rotulo = false, contar = false } = Astro.props;
+const f = faixaNota(nota);
+const tam = { p: 'text-[0.95rem]', m: 'text-[1.25rem]', g: 'text-[2.4rem] px-3 py-1 rounded-[0.7rem]' }[tamanho];
+---
+
+<span class="inline-flex items-center gap-2">
+  <span class:list={['nota-chip', `nota-${f}`, tam]} data-contar={contar ? nota : undefined}>{formatarNota(nota)}</span>
+  {rotulo && <span class="text-[0.85rem] leading-tight font-semibold">{FAIXA_NOTA_ROTULO[f]}<span class="block font-normal text-tinta-2">nota de 0 a 10</span></span>}
+  {!rotulo && <span class="sr-only">de 10</span>}
+</span>

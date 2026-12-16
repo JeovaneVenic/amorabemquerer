@@ -1,0 +1,48 @@
+---
+import { SITE } from '../../lib/site.ts';
+import fonte from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2?url';
+
+export interface Props {
+  titulo: string;
+  descricao: string;
+  /** Imagem Open Graph (absoluta ou relativa ao site). */
+  imagem?: string | undefined;
+  tipo?: 'website' | 'article';
+  noindex?: boolean;
+  jsonld?: (Record<string, unknown> | null)[];
+  atualizadoEm?: Date | undefined;
+}
+
+const { titulo, descricao, imagem = '/og-padrao.png', tipo = 'website', noindex = false, jsonld = [], atualizadoEm } =
+  Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const tituloCompleto = titulo === SITE.nome ? `${SITE.nome}: ${SITE.slogan}` : `${titulo} | ${SITE.nome}`;
+const og = new URL(imagem, Astro.site);
+const blocos = jsonld.filter(Boolean);
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{tituloCompleto}</title>
+<meta name="description" content={descricao} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex, follow" />}
+<meta name="theme-color" content="#fffaf7" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#1b1318" media="(prefers-color-scheme: dark)" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+<link rel="preload" href={fonte} as="font" type="font/woff2" crossorigin />
+
+<meta property="og:site_name" content={SITE.nome} />
+<meta property="og:locale" content={SITE.locale} />
+<meta property="og:type" content={tipo} />
+<meta property="og:title" content={titulo} />
+<meta property="og:description" content={descricao} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={og} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+{atualizadoEm && <meta property="article:modified_time" content={atualizadoEm.toISOString()} />}
+
+{blocos.map((b) => <script type="application/ld+json" set:html={JSON.stringify(b)} />)}

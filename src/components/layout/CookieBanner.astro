@@ -1,0 +1,71 @@
+---
+/**
+ * Banner de cookies (LGPD) com opção real de recusar os não essenciais.
+ * Consentimento salvo em localStorage "consentimento" = { analytics: boolean, data: ISO }.
+ * Scripts não essenciais devem ouvir o evento `consentimento` e só carregar se analytics === true.
+ * TODO(analytics): quando houver analytics, carregar o script dentro de `aplicarConsentimento`.
+ */
+---
+
+<section
+  data-cookies
+  hidden
+  data-pagefind-ignore
+  aria-labelledby="cookies-titulo"
+  class="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-2xl border border-linha bg-cartao p-5 text-tinta shadow-2xl sm:inset-x-auto sm:right-5 sm:bottom-5"
+>
+  <h2 id="cookies-titulo" class="font-serif text-[1.25rem]">Cookies, do seu jeito</h2>
+  <p class="mt-1.5 text-[0.9rem] text-tinta-2">
+    Usamos só o essencial para o site funcionar (como lembrar o modo escuro). Com sua permissão, também usaríamos
+    medição de audiência anônima. <a href="/cookies" class="link-sublinhado text-tinta">Detalhes</a>.
+  </p>
+  <div class="mt-4 flex flex-wrap gap-2">
+    <button type="button" data-consentir="nao" class="btn btn-linha min-h-10 px-4 text-[0.9rem]">Recusar não essenciais</button>
+    <button type="button" data-consentir="sim" class="btn btn-marca min-h-10 px-4 text-[0.9rem]">Aceitar todos</button>
+  </div>
+</section>
+
+<script>
+  const CHAVE = 'consentimento';
+  const banner = document.querySelector<HTMLElement>('[data-cookies]')!;
+
+  function aplicarConsentimento(analytics: boolean) {
+    document.dispatchEvent(new CustomEvent('consentimento', { detail: { analytics } }));
+  }
+
+  const salvo = localStorage.getItem(CHAVE);
+  if (salvo) {
+    try {
+      aplicarConsentimento(Boolean(JSON.parse(salvo).analytics));
+    } catch {
+      mostrarDepoisDaFonte();
+    }
+  } else {
+    mostrarDepoisDaFonte();
+  }
+
+  // Abre só depois que a fonte carrega, para o banner não mudar de altura na tela (CLS).
+  function mostrarDepoisDaFonte() {
+    document.fonts.ready.then(() => {
+      banner.hidden = false;
+    });
+  }
+
+  banner.querySelectorAll<HTMLButtonElement>('[data-consentir]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const analytics = b.dataset.consentir === 'sim';
+      localStorage.setItem(CHAVE, JSON.stringify({ analytics, data: new Date().toISOString() }));
+      banner.hidden = true;
+      aplicarConsentimento(analytics);
+    }),
+  );
+
+  // Link "Preferências de cookies" no rodapé reabre o banner.
+  document.querySelectorAll('[data-reabrir-cookies]').forEach((l) =>
+    l.addEventListener('click', (e) => {
+      e.preventDefault();
+      banner.hidden = false;
+      banner.querySelector<HTMLButtonElement>('button')?.focus();
+    }),
+  );
+</script>

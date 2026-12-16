@@ -1,0 +1,107 @@
+---
+/**
+ * Busca instantânea com Pagefind. O índice é gerado depois do build (`pagefind --site dist`).
+ * O JS do Pagefind só é baixado quando a pessoa abre a busca.
+ */
+---
+
+<button
+  type="button"
+  data-abrir-busca
+  class="flex h-10 items-center gap-2 rounded-full border border-linha bg-cartao px-4 text-[0.92rem] text-tinta-2 hover:border-marca sm:h-11 sm:w-full sm:max-w-[30rem]"
+  aria-haspopup="dialog"
+>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+    ><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg
+  >
+  <span class="hidden sm:inline">O que você quer comprar?</span>
+  <span class="sr-only sm:hidden">Buscar</span>
+  <kbd class="ml-auto hidden rounded border border-linha bg-cartao px-1.5 text-[0.72rem] sm:inline">/</kbd>
+</button>
+
+<dialog
+  data-busca
+  aria-label="Buscar no site"
+  class="m-0 mx-auto mt-[8vh] w-[min(42rem,calc(100%-1.5rem))] max-w-none rounded-3xl border border-linha bg-cartao p-0 text-tinta shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm"
+>
+  <form method="dialog" class="flex items-center gap-3 border-b border-linha px-4">
+    <label for="campo-busca" class="sr-only">O que você procura?</label>
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="shrink-0 text-tinta-2"
+      ><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg
+    >
+    <input
+      id="campo-busca"
+      type="search"
+      autocomplete="off"
+      placeholder="Ex.: pisca-pisca, presente, luz solar"
+      class="h-14 w-full bg-transparent text-[1.05rem] outline-none placeholder:text-tinta-2"
+    />
+    <button class="meta rounded-md px-2 py-1 hover:bg-papel-2" value="fechar">Fechar</button>
+  </form>
+  <div data-resultados aria-live="polite" class="max-h-[60vh] overflow-y-auto p-2">
+    <p class="meta px-3 py-6">Digite pelo menos duas letras.</p>
+  </div>
+</dialog>
+
+<script>
+  type Resultado = { url: string; meta: { title?: string }; excerpt: string };
+  type Pagefind = { search: (q: string) => Promise<{ results: { data: () => Promise<Resultado> }[] } | null>; debouncedSearch: Pagefind['search'] };
+
+  const dialogo = document.querySelector<HTMLDialogElement>('[data-busca]')!;
+  const campo = dialogo.querySelector<HTMLInputElement>('input')!;
+  const saida = dialogo.querySelector<HTMLDivElement>('[data-resultados]')!;
+  let pagefind: Pagefind | null = null;
+
+  async function carregar(): Promise<Pagefind | null> {
+    if (pagefind) return pagefind;
+    try {
+      const caminho = '/pagefind/pagefind.js';
+      pagefind = (await import(/* @vite-ignore */ caminho)) as Pagefind;
+    } catch {
+      saida.innerHTML = '<p class="meta px-3 py-6">A busca fica disponível depois do build (npm run build).</p>';
+    }
+    return pagefind;
+  }
+
+  function abrir() {
+    dialogo.showModal();
+    campo.focus();
+    void carregar();
+  }
+
+  document.querySelectorAll('[data-abrir-busca]').forEach((b) => b.addEventListener('click', abrir));
+  document.addEventListener('keydown', (e) => {
+    const alvo = e.target as HTMLElement;
+    if (e.key === '/' && !dialogo.open && !/input|textarea|select/i.test(alvo.tagName)) {
+      e.preventDefault();
+      abrir();
+    }
+  });
+  dialogo.addEventListener('click', (e) => {
+    if (e.target === dialogo) dialogo.close();
+  });
+
+  const escapar = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  campo.addEventListener('input', async () => {
+    const q = campo.value.trim();
+    if (q.length < 2) {
+      saida.innerHTML = '<p class="meta px-3 py-6">Digite pelo menos duas letras.</p>';
+      return;
+    }
+    const pf = await carregar();
+    if (!pf) return;
+    const busca = await pf.debouncedSearch(q);
+    if (!busca) return;
+    const itens = await Promise.all(busca.results.slice(0, 8).map((r) => r.data()));
+    saida.innerHTML = itens.length
+      ? `<ul>${itens
+          .map(
+            (r) => `<li><a href="${escapar(r.url)}" class="block rounded-3xl px-3 py-3 hover:bg-papel-2 focus:bg-papel-2">
+              <span class="text-[1.05rem] font-bold">${escapar(r.meta.title ?? r.url)}</span>
+              <span class="meta mt-1 block [&_mark]:bg-marca-suave [&_mark]:text-tinta">${r.excerpt}</span></a></li>`,
+          )
+          .join('')}</ul>`
+      : `<p class="meta px-3 py-6">Nada encontrado para “${escapar(q)}”. Tente um termo mais geral, como “luz” ou “presente”.</p>`;
+  });
+</script>

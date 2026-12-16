@@ -1,0 +1,26 @@
+---
+import BotoesCompra from './BotoesCompra.astro';
+import type { ProdutoComLojas } from '../../lib/affiliate.ts';
+import { formatarNota } from '../../lib/scoring.ts';
+
+export interface Props {
+  produto: ProdutoComLojas & { nome: string };
+  nota: number;
+}
+const { produto, nota } = Astro.props;
+const nome = produto.nome;
+---
+
+<div
+  data-pagefind-ignore
+  class="fixed inset-x-0 bottom-0 z-40 border-t border-linha bg-cartao shadow-[0_-8px_24px_-16px_rgb(0_0_0/0.4)]"
+  style="padding-bottom: env(safe-area-inset-bottom)"
+>
+  <div class="mx-auto flex max-w-7xl items-center gap-4 px-5 py-2.5 sm:px-8">
+    <div class="min-w-0 flex-1">
+      <p class="truncate text-[0.9rem] font-semibold">{nome}</p>
+      <p class="meta text-[0.78rem]">Nota {formatarNota(nota)} de 10</p>
+    </div>
+    <BotoesCompra produto={produto} soPrimeira class="shrink-0" />
+  </div>
+</div>

@@ -1,0 +1,58 @@
+---
+/**
+ * Botões de compra de um produto, um por loja (Amazon e/ou Mercado Livre).
+ * A primeira loja ganha o botão cheio; as outras, o botão de contorno.
+ * Use sempre este componente: ele aplica rel="sponsored nofollow noopener", nova aba e data-afiliado,
+ * que o `npm run validate` confere.
+ */
+import AmazonButton from './AmazonButton.astro';
+import { REL_AFILIADO, lojasDoProduto, type PrecoAmazon, type ProdutoComLojas } from '../../lib/affiliate.ts';
+
+export interface Props {
+  produto: ProdutoComLojas & { nome: string };
+  tamanho?: 'normal' | 'grande';
+  /** Mostra só a primeira loja (para espaços apertados, como a barra fixa do celular). */
+  soPrimeira?: boolean;
+  /** Preço da Amazon, quando a Creators API estiver ligada. */
+  preco?: PrecoAmazon | undefined;
+  class?: string;
+}
+
+const { produto, tamanho = 'normal', soPrimeira = false, preco, class: cls = '' } = Astro.props;
+const todas = lojasDoProduto(produto);
+const lojas = soPrimeira ? todas.slice(0, 1) : todas;
+const grande = tamanho === 'grande';
+---
+
+<div class:list={['flex flex-wrap items-start gap-2.5', cls]}>
+  {
+    lojas.map((l, i) =>
+      l.loja === 'amazon' && produto.asin ? (
+        <AmazonButton
+          asin={produto.asin}
+          nome={produto.nome}
+          exemplo={produto.exemplo ?? false}
+          termoBusca={produto.termoBusca}
+          preco={preco}
+          tamanho={tamanho}
+          variante={i === 0 ? 'cheio' : 'contorno'}
+        />
+      ) : (
+        <a
+          href={l.url}
+          rel={REL_AFILIADO}
+          target="_blank"
+          data-afiliado
+          data-loja={l.loja}
+          class:list={['btn', i === 0 ? 'btn-marca' : 'btn-linha', grande && 'min-h-[3.3rem] px-6 text-[1.05rem]']}
+          aria-label={`${l.rotulo}: ${produto.nome} (abre em nova aba)`}
+        >
+          <span>{l.rotulo}</span>
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"
+            ><path d="M6 3h7v7M13 3 4 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg
+          >
+        </a>
+      ),
+    )
+  }
+</div>

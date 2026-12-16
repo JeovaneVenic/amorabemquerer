@@ -1,0 +1,35 @@
+---
+import Pagina from '../layouts/Pagina.astro';
+import { SITE } from '../lib/site.ts';
+---
+
+<Pagina titulo="Política de privacidade" descricao="Quais dados coletamos, por quê e como exercer seus direitos pela LGPD." atualizadoEm={new Date('2026-12-15')} href="/privacidade">
+  <p class="meta">TODO antes de publicar: preencher razão social, CNPJ e endereço do controlador, e revisar este texto com um profissional de direito.</p>
+  <p>Esta política explica como o {SITE.nome} trata dados pessoais, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, LGPD).</p>
+
+  <h2>Quem é o controlador</h2>
+  <p>[Razão social], CNPJ [00.000.000/0000-00], [endereço]. Contato do encarregado (DPO): <a href={`mailto:${SITE.contato}`}>{SITE.contato}</a>.</p>
+
+  <h2>Quais dados tratamos</h2>
+  <ul>
+    <li><strong>Newsletter</strong>: seu e-mail, se você se inscrever. Base legal: consentimento.</li>
+    <li><strong>Preferências no navegador</strong>: modo escuro e sua escolha sobre cookies, guardadas só no seu aparelho (armazenamento local). Base legal: legítimo interesse, por serem necessárias ao funcionamento.</li>
+    <li><strong>Medição de audiência</strong>: só se você aceitar os cookies não essenciais. Hoje o site não usa nenhuma ferramenta desse tipo.</li>
+    <li><strong>Registros técnicos</strong> do provedor de hospedagem (Cloudflare), como endereço IP, para segurança e prevenção de abuso.</li>
+  </ul>
+
+  <h2>Links para a Amazon e o Mercado Livre</h2>
+  <p>Ao clicar em um link para a Amazon ou o Mercado Livre, você sai do nosso site. A loja pode usar cookies próprios para registrar que a visita veio daqui. Esse tratamento segue a política de privacidade de cada loja. Não recebemos seus dados de compra, só relatórios agregados de comissão.</p>
+
+  <h2>Compartilhamento</h2>
+  <p>Não vendemos dados pessoais. Compartilhamos apenas com operadores necessários ao serviço (hospedagem e, quando ativo, o provedor de envio da newsletter).</p>
+
+  <h2>Por quanto tempo guardamos</h2>
+  <p>O e-mail da newsletter fica guardado até você cancelar a inscrição. Registros técnicos seguem os prazos do provedor de hospedagem e da legislação aplicável.</p>
+
+  <h2>Seus direitos</h2>
+  <p>Você pode pedir confirmação de tratamento, acesso, correção, anonimização, portabilidade, eliminação dos dados tratados com consentimento e revogação do consentimento, entre outros direitos do art. 18 da LGPD. Escreva para <a href={`mailto:${SITE.contato}`}>{SITE.contato}</a>. Você também pode procurar a Autoridade Nacional de Proteção de Dados (ANPD).</p>
+
+  <h2>Cookies</h2>
+  <p>Veja a <a href="/cookies">política de cookies</a>.</p>
+</Pagina>

@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/layout/PageHeader.astro';
+import Quiz from '../../components/interactive/Quiz.tsx';
+import { produtos as buscarProdutos, resumo } from '../../lib/content.ts';
+import { breadcrumbs } from '../../lib/jsonld.ts';
+
+export async function getStaticPaths() {
+  const quizzes = await getCollection('quizzes');
+  return quizzes.map((q) => ({ params: { slug: q.id }, props: { quiz: q } }));
+}
+
+const { quiz } = Astro.props;
+const q = quiz.data;
+const ranking = (await getCollection('rankings')).find((r) => r.id === q.ranking);
+if (!ranking) throw new Error(`Quiz ${quiz.id}: ranking "${q.ranking}" não existe.`);
+const prods = (await buscarProdutos(ranking.data.produtos.map((x) => x.produto))).map((p) =>
+  resumo(p),
+);
+const migalhas = [
+  { nome: 'Início', href: '/' },
+  { nome: 'Quiz', href: '/quiz' },
+  { nome: ranking.data.tituloCurto, href: `/quiz/${quiz.id}` },
+];
+---
+
+<Base titulo={q.titulo} descricao={q.descricao} afiliados noindex={ranking.data.exemplo} jsonld={[breadcrumbs(Astro.site!, migalhas)]}>
+  <PageHeader titulo={q.titulo} descricao={q.descricao} migalhas={migalhas} exemplo={ranking.data.exemplo} estreito />
+  <section class="mx-auto max-w-[44rem] px-5 sm:px-8" aria-label="Quiz">
+    <Quiz client:load quiz={{ perguntas: q.perguntas }} produtos={prods} />
+    <p class="meta mt-12">
+      A recomendação soma pontos definidos pela equipe editorial para cada resposta. Veja o
+      <a href={`/melhores/${ranking.id}`} class="link-sublinhado">ranking completo</a> para comparar todos os modelos.
+    </p>
+  </section>
+</Base>

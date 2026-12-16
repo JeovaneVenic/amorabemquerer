@@ -1,0 +1,68 @@
+---
+/**
+ * Captura de e-mail inline, sem pop-up.
+ * TODO(newsletter): integrar com o provedor escolhido (ex.: Buttondown, Brevo) via Cloudflare Pages Function.
+ * Regra do Amazon Associados: NÃO enviar links de afiliado nos e-mails. Os e-mails devem levar ao site.
+ */
+export interface Props {
+  variante?: 'clara' | 'destaque';
+}
+const { variante = 'clara' } = Astro.props;
+const id = `nl-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<section
+  data-pagefind-ignore
+  aria-labelledby={`${id}-t`}
+  class:list={[
+    'rounded-3xl p-6 sm:p-8',
+    variante === 'destaque' ? 'rounded-[2rem] bg-marca-escura text-white dark:bg-marca-suave dark:text-tinta' : 'border border-linha bg-papel-2',
+  ]}
+>
+  <h2 id={`${id}-t`} class="font-serif text-[1.6rem] leading-tight">As escolhas da semana no seu e-mail</h2>
+  <p class:list={['mt-2 max-w-[34em] text-[0.95rem]', variante === 'destaque' ? 'opacity-80' : 'text-tinta-2']}>
+    Um e-mail por semana com os rankings novos e atualizados. Sem spam, e você sai quando quiser.
+  </p>
+  <form data-newsletter class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-start" novalidate>
+    <div class="flex-1">
+      <label for={`${id}-email`} class="sr-only">Seu e-mail</label>
+      <input
+        id={`${id}-email`}
+        name="email"
+        type="email"
+        required
+        autocomplete="email"
+        placeholder="seu@email.com"
+        class:list={[
+          'h-12 w-full rounded-full border px-5 text-[1rem] outline-none focus-visible:outline-3 focus-visible:outline-marca',
+          variante === 'destaque' ? 'border-white/30 bg-white/10 placeholder:text-white/60' : 'border-linha bg-cartao placeholder:text-tinta-2',
+        ]}
+      />
+    </div>
+    <button type="submit" class:list={['btn h-12', variante === 'destaque' ? 'bg-destaque text-sobre-destaque hover:brightness-95' : 'btn-marca']}>Quero receber</button>
+  </form>
+  <p class:list={['mt-3 text-[0.8rem]', variante === 'destaque' ? 'opacity-75' : 'text-tinta-2']}>
+    Ao assinar, você concorda com a <a href="/privacidade" class="link-sublinhado">política de privacidade</a>.
+  </p>
+  <p data-retorno role="status" class="mt-2 text-[0.9rem] font-medium"></p>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-newsletter]').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const retorno = form.parentElement?.querySelector<HTMLElement>('[data-retorno]');
+      const campo = form.querySelector<HTMLInputElement>('input[type=email]')!;
+      if (!campo.checkValidity()) {
+        if (retorno) retorno.textContent = 'Confira o e-mail: falta o @ ou o domínio.';
+        campo.setAttribute('aria-invalid', 'true');
+        campo.focus();
+        return;
+      }
+      campo.removeAttribute('aria-invalid');
+      // TODO(newsletter): enviar para o provedor. Por enquanto, só confirma localmente.
+      if (retorno) retorno.textContent = 'Inscrição registrada neste navegador. A integração com o envio ainda está em construção.';
+      form.reset();
+    });
+  });
+</script>

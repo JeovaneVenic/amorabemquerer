@@ -1,0 +1,32 @@
+<script>
+  // Números que contam ao aparecer na tela: qualquer elemento com data-contar="8.4".
+  // Sem JS ou com prefers-reduced-motion, o número final já está no HTML.
+  const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const els = document.querySelectorAll<HTMLElement>('[data-contar]');
+  if (!reduzir && 'IntersectionObserver' in window && els.length) {
+    const io = new IntersectionObserver(
+      (entradas) => {
+        for (const e of entradas) {
+          if (!e.isIntersecting) continue;
+          io.unobserve(e.target);
+          const el = e.target as HTMLElement;
+          const alvo = Number(el.dataset.contar);
+          const casas = String(el.dataset.contar).includes('.') || !Number.isInteger(alvo) ? 1 : 0;
+          const fmt = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+          const final = el.textContent;
+          const t0 = performance.now();
+          const dur = 900;
+          const passo = (t: number) => {
+            const k = Math.min(1, (t - t0) / dur);
+            const ease = 1 - Math.pow(1 - k, 3);
+            el.textContent = k < 1 ? fmt.format(alvo * ease) : final;
+            if (k < 1) requestAnimationFrame(passo);
+          };
+          requestAnimationFrame(passo);
+        }
+      },
+      { threshold: 0.6 },
+    );
+    els.forEach((el) => io.observe(el));
+  }
+</script>

@@ -1,0 +1,50 @@
+{
+  "titulo": "Qual pisca-pisca é ideal para você? (EXEMPLO)",
+  "descricao": "Cinco perguntas rápidas. No fim, você recebe uma recomendação e duas alternativas, com o porquê.",
+  "ranking": "pisca-pisca-led",
+  "perguntas": [
+    {
+      "id": "local",
+      "texto": "Onde a luz vai ficar?",
+      "opcoes": [
+        { "texto": "Na árvore, dentro de casa", "pontos": { "cordao-led-aurora-100": 3, "pisca-smart-natalis": 2, "fio-de-fada-estrela": 1 }, "porque": "funciona dentro de casa, como na sua árvore" },
+        { "texto": "Na fachada, varanda ou jardim", "pontos": { "cascata-lumi-pro": 3, "cordao-solar-varanda": 3 }, "porque": "aguenta área externa" },
+        { "texto": "Em mesa, estante ou presente", "pontos": { "fio-de-fada-estrela": 4 }, "porque": "molda em arranjos pequenos e funciona longe da tomada" }
+      ]
+    },
+    {
+      "id": "tomada",
+      "texto": "Tem tomada perto de onde vai decorar?",
+      "opcoes": [
+        { "texto": "Sim", "pontos": { "cordao-led-aurora-100": 1, "cascata-lumi-pro": 1, "pisca-smart-natalis": 1 }, "porque": "aproveita a tomada que você já tem por perto" },
+        { "texto": "Não", "pontos": { "fio-de-fada-estrela": 3, "cordao-solar-varanda": 3 }, "porque": "não depende de tomada" }
+      ]
+    },
+    {
+      "id": "instalacao",
+      "texto": "Quanto tempo você topa gastar instalando?",
+      "opcoes": [
+        { "texto": "O mínimo possível", "pontos": { "cordao-led-aurora-100": 2, "fio-de-fada-estrela": 2 }, "porque": "se instala em poucos minutos" },
+        { "texto": "Uma tarde, se o resultado valer", "pontos": { "cascata-lumi-pro": 2, "pisca-smart-natalis": 1 }, "porque": "compensa a instalação com um efeito mais marcante" }
+      ]
+    },
+    {
+      "id": "controle",
+      "texto": "Quer controlar pelo celular ou por voz?",
+      "opcoes": [
+        { "texto": "Sim, quero cores e horários no app", "pontos": { "pisca-smart-natalis": 4 }, "porque": "tem aplicativo, agenda de horários e comando de voz" },
+        { "texto": "Um timer já basta", "pontos": { "cascata-lumi-pro": 2, "cordao-solar-varanda": 2 }, "porque": "liga e desliga em horário programado, sem aplicativo" },
+        { "texto": "Não, só ligar e pronto", "pontos": { "cordao-led-aurora-100": 2, "fio-de-fada-estrela": 1 }, "porque": "funciona sem configurar nada" }
+      ]
+    },
+    {
+      "id": "orcamento",
+      "texto": "Como está o orçamento?",
+      "opcoes": [
+        { "texto": "Apertado", "pontos": { "cordao-led-aurora-100": 3, "fio-de-fada-estrela": 2 }, "porque": "está na faixa de preço mais baixa da comparação" },
+        { "texto": "Médio", "pontos": { "cordao-solar-varanda": 2, "cordao-led-aurora-100": 1 }, "porque": "equilibra recursos e faixa de preço" },
+        { "texto": "Quero o melhor", "pontos": { "cascata-lumi-pro": 3, "pisca-smart-natalis": 2 }, "porque": "tem a nota mais alta em recursos e brilho" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/layout/PageHeader.astro';
+const quizzes = await getCollection('quizzes');
+---
+
+<Base titulo="Quiz: qual é o ideal para mim?" descricao="Responda poucas perguntas e receba uma recomendação de produto com o porquê.">
+  <PageHeader titulo="Qual é o ideal para mim?" descricao="Responda de 4 a 6 perguntas e receba uma recomendação e duas alternativas, com o porquê de cada uma." migalhas={[{ nome: 'Início', href: '/' }, { nome: 'Quiz', href: '/quiz' }]} />
+  <ul class="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-5 sm:px-8 md:grid-cols-2">
+    {
+      quizzes.map((q) => (
+        <li>
+          <a href={`/quiz/${q.id}`} class="cartao inclina block p-7">
+            <span class="block font-serif text-[1.6rem] leading-tight">{q.data.titulo}</span>
+            <span class="mt-2 block text-tinta-2">{q.data.descricao}</span>
+            <span class="meta mt-4 block">{q.data.perguntas.length} perguntas</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Base>

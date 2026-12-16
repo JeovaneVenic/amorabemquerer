@@ -1,0 +1,48 @@
+---
+import '../styles/global.css';
+import Head from '../components/seo/Head.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import CookieBanner from '../components/layout/CookieBanner.astro';
+import CountUp from '../components/interactive/CountUp.astro';
+import AffiliateNotice from '../components/affiliate/AffiliateNotice.astro';
+import type { Props as HeadProps } from '../components/seo/Head.astro';
+
+export interface Props extends HeadProps {
+  /** true em toda página que tem link de afiliado: mostra o aviso no topo. */
+  afiliados?: boolean;
+  /** Reserva espaço para a barra fixa "Ver na Amazon". */
+  barraFixa?: boolean;
+}
+
+const { afiliados = false, barraFixa = false, ...head } = Astro.props;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <script is:inline>
+      (() => {
+        const t = localStorage.getItem('tema');
+        if (t === 'escuro' || (!t && matchMedia('(prefers-color-scheme: dark)').matches))
+          document.documentElement.classList.add('dark');
+      })();
+    </script>
+    <Head {...head} />
+  </head>
+  <body class:list={['min-h-dvh bg-papel text-tinta antialiased', barraFixa && 'pb-20']}>
+    <a href="#conteudo" class="sr-only-focusable fixed top-3 left-3 z-[60] rounded-full bg-tinta px-4 py-2 text-papel">
+      Pular para o conteúdo
+    </a>
+    <Header />
+    {afiliados && <AffiliateNotice />}
+    <main id="conteudo" tabindex="-1" class="outline-none">
+      <slot />
+    </main>
+    <Footer />
+    <slot name="fim" />
+    <CookieBanner />
+    <CountUp />
+
+  </body>
+</html>

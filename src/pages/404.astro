@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base titulo="Página não encontrada" descricao="Esta página não existe ou mudou de endereço." noindex>
+  <section class="mx-auto max-w-3xl px-5 py-24 text-center sm:px-8">
+    <span class="carimbo carimbo-grande">Endereço não encontrado</span>
+    <h1 class="display mt-10">Esta página saiu de linha.</h1>
+    <p class="lead mx-auto mt-6">O endereço pode ter mudado. Busque o produto ou volte para o início.</p>
+    <div class="mt-10 flex justify-center gap-3">
+      <button type="button" data-abrir-busca class="btn btn-marca">Buscar</button>
+      <a href="/" class="btn btn-linha">Ir para o início</a>
+    </div>
+  </section>
+</Base>

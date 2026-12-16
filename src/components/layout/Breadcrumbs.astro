@@ -1,0 +1,29 @@
+---
+export interface Props {
+  itens: { nome: string; href: string }[];
+}
+const { itens } = Astro.props;
+---
+
+<nav aria-label="Você está em" class="meta">
+  <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
+    {
+      itens.map((it, i) => (
+        <li class="flex items-center gap-2">
+          {i > 0 && (
+            <span aria-hidden="true" class="text-linha">
+              /
+            </span>
+          )}
+          {i === itens.length - 1 ? (
+            <span aria-current="page">{it.nome}</span>
+          ) : (
+            <a href={it.href} class="link-sublinhado hover:text-tinta">
+              {it.nome}
+            </a>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>

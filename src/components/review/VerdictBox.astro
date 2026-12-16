@@ -1,0 +1,41 @@
+---
+/**
+ * "Se você só tem 10 segundos: compre este." — formato "Nossa escolha".
+ */
+import BotoesCompra from '../affiliate/BotoesCompra.astro';
+import Stamp from './Stamp.astro';
+import ScoreChip from './ScoreChip.astro';
+import ProductImage from './ProductImage.astro';
+import type { ProdutoEntry } from '../../lib/content.ts';
+
+export interface Props {
+  produto: ProdutoEntry;
+  frase: string;
+  nota: number;
+}
+const { produto, frase, nota } = Astro.props;
+const p = produto.data;
+---
+
+<section aria-labelledby="veredito-titulo" class="rounded-[2rem] bg-marca-suave p-2 sm:p-2.5">
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 pt-2.5 pb-3 sm:px-5">
+    <span class="carimbo">Nossa escolha</span>
+    <p id="veredito-titulo" class="text-[0.95rem] font-medium text-marca-escura">Se você só tem 10 segundos, compre este:</p>
+  </div>
+  <div class="grid grid-cols-1 gap-6 rounded-[1.6rem] bg-cartao p-5 sm:grid-cols-[minmax(0,15rem)_1fr] sm:p-7">
+    <ProductImage nome={p.nome} marca={p.marca} alt={p.imagem?.alt ?? p.nome} oficial={p.imagem?.oficial} prioridade />
+    <div class="flex flex-col">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <h2 class="text-[clamp(1.6rem,1.2rem+1.6vw,2.4rem)]">
+          <a href={`/produto/${produto.id}`} class="hover:underline">{p.nome}</a>
+        </h2>
+        <ScoreChip nota={nota} tamanho="g" rotulo contar />
+      </div>
+      <p class="mt-3 max-w-[40em] text-[1.02rem] text-tinta-2">{frase}</p>
+      <div class="mt-auto flex flex-wrap items-center gap-3 pt-5">
+        <BotoesCompra produto={p} tamanho="grande" />
+        {p.selos.map((s) => <Stamp selo={s} grande />)}
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,11 @@
+---
+import { AMAZON_REL, amazonUrl, type AlvoAmazon } from '../../lib/affiliate.ts';
+import type { HTMLAttributes } from 'astro/types';
+
+export interface Props extends AlvoAmazon, Omit<HTMLAttributes<'a'>, 'href' | 'rel' | 'target'> {}
+
+const { asin, exemplo, termoBusca, ...resto } = Astro.props;
+const href = amazonUrl({ asin, exemplo, termoBusca });
+---
+
+<a href={href} rel={AMAZON_REL} target="_blank" data-afiliado {...resto}><slot /></a>

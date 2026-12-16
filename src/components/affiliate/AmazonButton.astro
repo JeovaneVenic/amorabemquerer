@@ -1,0 +1,51 @@
+---
+/**
+ * Botão da Amazon. Hoje mostra "Ver preço na Amazon". Nas páginas, use <BotoesCompra>, que inclui este botão.
+ * Quando a Creators API estiver ligada, passe `preco` e ele mostra valor + horário da consulta,
+ * como exigem as regras do Amazon Associados.
+ */
+import AffiliateLink from './AffiliateLink.astro';
+import { formatarPreco, type PrecoAmazon } from '../../lib/affiliate.ts';
+
+export interface Props {
+  asin: string;
+  nome: string;
+  exemplo?: boolean;
+  termoBusca?: string | undefined;
+  preco?: PrecoAmazon | undefined;
+  tamanho?: 'normal' | 'grande';
+  /** cheio = botão principal; contorno = quando outra loja vem primeiro. */
+  variante?: 'cheio' | 'contorno';
+  class?: string;
+}
+
+const { asin, nome, exemplo = false, termoBusca, preco, tamanho = 'normal', variante = 'cheio', class: cls = '' } = Astro.props;
+const hora = preco
+  ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' }).format(
+      preco.consultadoEm,
+    )
+  : null;
+---
+
+<div class:list={['inline-flex flex-col gap-1', cls]}>
+  <AffiliateLink
+    asin={asin}
+    exemplo={exemplo}
+    termoBusca={termoBusca}
+    data-loja="amazon"
+    class:list={['btn', variante === 'cheio' ? 'btn-marca' : 'btn-linha', tamanho === 'grande' && 'min-h-[3.3rem] px-6 text-[1.05rem]']}
+    aria-label={`${preco ? `${formatarPreco(preco)} na Amazon` : 'Ver preço na Amazon'}: ${nome} (abre em nova aba)`}
+  >
+    {preco ? <span>{formatarPreco(preco)} na Amazon</span> : <span>Ver preço na Amazon</span>}
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"
+      ><path d="M6 3h7v7M13 3 4 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg
+    >
+  </AffiliateLink>
+  {
+    preco && (
+      <small class="meta text-[0.75rem]">
+        Preço consultado em {hora}. Pode mudar a qualquer momento.
+      </small>
+    )
+  }
+</div>

@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/layout/PageHeader.astro';
+import DuelMode from '../components/interactive/DuelMode.tsx';
+import { resumo, todosProdutos } from '../lib/content.ts';
+
+const prods = (await todosProdutos())
+  .sort((a, b) => a.data.nome.localeCompare(b.data.nome, 'pt-BR'))
+  .map((p) => resumo(p));
+---
+
+<Base titulo="Modo duelo: compare dois produtos" descricao="Escolha dois produtos quaisquer e veja a comparação critério a critério, montada na hora." afiliados>
+  <PageHeader
+    titulo="Modo duelo"
+    descricao="Escolha dois produtos quaisquer. A comparação é montada na hora, com as mesmas notas das nossas fichas."
+    migalhas={[{ nome: 'Início', href: '/' }, { nome: 'Duelo', href: '/duelo' }]}
+  />
+  <section class="mx-auto max-w-5xl px-5 sm:px-8" aria-label="Comparação">
+    <DuelMode client:load produtos={prods} />
+  </section>
+</Base>
+

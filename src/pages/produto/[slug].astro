@@ -1,0 +1,143 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/layout/Breadcrumbs.astro';
+import UpdatedAt from '../../components/review/UpdatedAt.astro';
+import ScoreBars from '../../components/review/ScoreBars.astro';
+import ProsCons from '../../components/review/ProsCons.astro';
+import ForWhom from '../../components/review/ForWhom.astro';
+import Stamp from '../../components/review/Stamp.astro';
+import ProductImage from '../../components/review/ProductImage.astro';
+import ProductCard from '../../components/review/ProductCard.astro';
+import ScoreChip from '../../components/review/ScoreChip.astro';
+import BotoesCompra from '../../components/affiliate/BotoesCompra.astro';
+import StickyBuyBar from '../../components/affiliate/StickyBuyBar.astro';
+import { categoria, produtos as buscarProdutos } from '../../lib/content.ts';
+import { notaGeral, FAIXA_ROTULO } from '../../lib/scoring.ts';
+import { breadcrumbs, produtoComReview } from '../../lib/jsonld.ts';
+
+export async function getStaticPaths() {
+  const produtos = await getCollection('produtos');
+  return produtos.map((p) => ({ params: { slug: p.id }, props: { produto: p } }));
+}
+
+const { produto } = Astro.props;
+const p = produto.data;
+const nota = notaGeral(p.notas);
+const cat = await categoria(p.categoria);
+const alternativas = await buscarProdutos(p.alternativas);
+const rankings = (await getCollection('rankings')).filter((r) => r.data.produtos.some((x) => x.produto === produto.id));
+
+const migalhas = [
+  { nome: 'Início', href: '/' },
+  { nome: cat.data.nome, href: `/categoria/${cat.id}` },
+  { nome: p.nome, href: `/produto/${produto.id}` },
+];
+const ld = produtoComReview(
+  Astro.site!,
+  { nome: p.nome, marca: p.marca, resumo: p.resumo, asin: p.asin, url: `/produto/${produto.id}`, nota, imagem: p.imagem?.oficial },
+  { atualizadoEm: p.atualizadoEm },
+);
+---
+
+<Base
+  titulo={`${p.nome}: vale a pena?`}
+  descricao={p.resumo}
+  tipo="article"
+  afiliados
+  barraFixa
+  noindex={p.exemplo}
+  atualizadoEm={p.atualizadoEm}
+  jsonld={[breadcrumbs(Astro.site!, migalhas), ld]}
+>
+  <article data-pagefind-body>
+    <div class="mx-auto max-w-7xl px-5 pt-8 sm:px-8 sm:pt-12">
+      <Breadcrumbs itens={migalhas} />
+      <div class="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-center lg:gap-16">
+        <div class="relative order-2 lg:order-1">
+          <ProductImage nome={p.nome} marca={p.marca} alt={p.imagem?.alt ?? p.nome} oficial={p.imagem?.oficial} prioridade />
+          <div class="absolute top-3 left-3 flex flex-wrap gap-2">
+            {p.selos.map((s) => <Stamp selo={s} grande />)}
+          </div>
+        </div>
+        <div class="order-1 lg:order-2">
+          {p.exemplo && <div class="mb-5"><Stamp selo="exemplo" /></div>}
+          <p class="meta">{p.marca}</p>
+          <h1 class="display-2 mt-2" data-pagefind-meta="title">{p.nome}</h1>
+          <p class="lead mt-5">{p.resumo}</p>
+          <div class="mt-7 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <ScoreChip nota={nota} tamanho="g" rotulo contar />
+            <p class="meta">Faixa de preço na categoria:<br /><span class="text-tinta">{FAIXA_ROTULO[p.faixaPreco]}</span></p>
+          </div>
+          <div class="mt-7"><BotoesCompra produto={p} tamanho="grande" /></div>
+          <div class="mt-6"><UpdatedAt atualizadoEm={p.atualizadoEm} /></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mx-auto mt-24 grid grid-cols-1 max-w-7xl gap-16 px-5 sm:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
+      <div class="space-y-16">
+        <section aria-labelledby="notas">
+          <h2 id="notas" class="h2">Nota por critério</h2>
+          <p class="mt-2 text-tinta-2">Toque em cada critério para ver de onde veio a nota.</p>
+          <div class="mt-6"><ScoreBars notas={p.notas} /></div>
+        </section>
+        <section aria-labelledby="proscontras">
+          <h2 id="proscontras" class="h2">Prós e contras</h2>
+          <div class="mt-6"><ProsCons pros={p.pros} contras={p.contras} /></div>
+        </section>
+        <section aria-labelledby="praquem">
+          <h2 id="praquem" class="h2">Para quem é</h2>
+          <div class="mt-6"><ForWhom paraQuem={p.paraQuem} naoParaQuem={p.naoParaQuem} /></div>
+        </section>
+      </div>
+      <aside class="space-y-10">
+        {
+          Object.keys(p.especificacoes).length > 0 && (
+            <section aria-labelledby="specs" class="rounded-3xl border border-linha bg-cartao p-6">
+              <h2 id="specs" class="text-[1.35rem]">Especificações declaradas</h2>
+              <dl class="mt-4 divide-y divide-linha text-[0.93rem]">
+                {Object.entries(p.especificacoes).map(([k, v]) => (
+                  <div class="flex justify-between gap-4 py-2.5">
+                    <dt class="text-tinta-2">{k}</dt>
+                    <dd class="text-right font-medium">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p class="meta mt-4 text-[0.8rem]">Informadas pelo fabricante. Confira na página da Amazon antes de comprar.</p>
+            </section>
+          )
+        }
+        {
+          rankings.length > 0 && (
+            <section aria-labelledby="aparece">
+              <h2 id="aparece" class="text-[1.35rem]">Aparece em</h2>
+              <ul class="mt-3 space-y-2">
+                {rankings.map((r) => (
+                  <li><a href={`/melhores/${r.id}#${produto.id}`} class="link-sublinhado">{r.data.titulo}</a></li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+        <a href={`/duelo?a=${produto.id}`} class="inclina block rounded-3xl bg-papel-2 p-6">
+          <span class="block text-[1.35rem] font-extrabold">Comparar com outro</span>
+          <span class="meta mt-1 block">Monte um duelo com qualquer produto do site.</span>
+        </a>
+      </aside>
+    </div>
+
+    {
+      alternativas.length > 0 && (
+        <section aria-labelledby="alternativas" class="mx-auto mt-24 max-w-7xl px-5 sm:px-8">
+          <h2 id="alternativas" class="h2">Alternativas</h2>
+          <div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {alternativas.map((a) => <ProductCard produto={a} />)}
+          </div>
+        </section>
+      )
+    }
+  </article>
+
+  <StickyBuyBar slot="fim" produto={p} nota={nota} />
+</Base>

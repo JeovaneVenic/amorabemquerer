@@ -1,0 +1,19 @@
+---
+/** Layout de páginas institucionais (texto corrido). */
+import Base from './Base.astro';
+import PageHeader from '../components/layout/PageHeader.astro';
+export interface Props {
+  titulo: string;
+  descricao: string;
+  atualizadoEm: Date;
+  href: string;
+}
+const { titulo, descricao, atualizadoEm, href } = Astro.props;
+---
+
+<Base titulo={titulo} descricao={descricao}>
+  <PageHeader titulo={titulo} descricao={descricao} atualizadoEm={atualizadoEm} migalhas={[{ nome: 'Início', href: '/' }, { nome: titulo, href }]} estreito />
+  <div class="mx-auto max-w-7xl px-5 sm:px-8" data-pagefind-body>
+    <div class="prosa"><slot /></div>
+  </div>
+</Base>

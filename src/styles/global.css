@@ -1,0 +1,397 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------
+   Tokens — Amora Bem Querer. Fundo de linho rosado, framboesa como cor
+   da marca, mel para selos e destaques, ameixa no lugar do preto.
+   ------------------------------------------------------------------ */
+:root {
+  --papel: #fffaf7;
+  --papel-2: #fbece6;
+  --cartao: #ffffff;
+  --tinta: #2b1e2a;
+  --tinta-2: #6a5766;
+  --linha: #efdfd8;
+  --marca: #a3245c;
+  --marca-fundo: #a3245c;
+  --sobre-marca: #ffffff;
+  --marca-suave: #fbe3ec;
+  --marca-escura: #7c1744;
+  --destaque: #ffc94d;
+  --sobre-destaque: #3a2600;
+  --salvia: #e2ede0;
+  --sobre-salvia: #24502f;
+  --nota-a-bg: #2f6b45;
+  --nota-a-fg: #ffffff;
+  --nota-b-bg: #dcebd8;
+  --nota-b-fg: #22492b;
+  --nota-c-bg: #ffe6a6;
+  --nota-c-fg: #573c00;
+  --nota-d-bg: #ffdccf;
+  --nota-d-fg: #7a2d12;
+  --sombra: 0 1px 2px rgb(124 23 68 / 0.05), 0 14px 32px -18px rgb(124 23 68 / 0.28);
+  color-scheme: light;
+}
+
+.dark {
+  --papel: #1b1318;
+  --papel-2: #251a21;
+  --cartao: #21171d;
+  --tinta: #f8ecf1;
+  --tinta-2: #c7b1bd;
+  --linha: #3a2b34;
+  --marca: #ff8fbd;
+  --marca-fundo: #e8669e;
+  --sobre-marca: #22091a;
+  --marca-suave: #3b1a2b;
+  --marca-escura: #ffc0da;
+  --destaque: #ffc94d;
+  --sobre-destaque: #3a2600;
+  --salvia: #1f3325;
+  --sobre-salvia: #cfe8cf;
+  --nota-a-bg: #7fcf97;
+  --nota-a-fg: #0e2816;
+  --nota-b-bg: #24452d;
+  --nota-b-fg: #dcf3dc;
+  --nota-c-bg: #4a3600;
+  --nota-c-fg: #ffe6a6;
+  --nota-d-bg: #4d2213;
+  --nota-d-fg: #ffd6c7;
+  --sombra: 0 1px 2px rgb(0 0 0 / 0.5), 0 14px 32px -16px rgb(0 0 0 / 0.9);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-papel: var(--papel);
+  --color-papel-2: var(--papel-2);
+  --color-cartao: var(--cartao);
+  --color-tinta: var(--tinta);
+  --color-tinta-2: var(--tinta-2);
+  --color-linha: var(--linha);
+  --color-marca: var(--marca);
+  --color-marca-fundo: var(--marca-fundo);
+  --color-sobre-marca: var(--sobre-marca);
+  --color-marca-suave: var(--marca-suave);
+  --color-marca-escura: var(--marca-escura);
+  --color-destaque: var(--destaque);
+  --color-sobre-destaque: var(--sobre-destaque);
+  --color-salvia: var(--salvia);
+  --color-sobre-salvia: var(--sobre-salvia);
+  --font-sans: 'Bricolage Grotesque Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Bricolage Grotesque Variable', system-ui, sans-serif; /* títulos: mesma família, eixo óptico grande */
+  --shadow-cartao: var(--sombra);
+}
+
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
+@layer base {
+  html {
+    background: var(--papel);
+    color: var(--tinta);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 8rem;
+  }
+  body {
+    line-height: 1.6;
+    font-optical-sizing: auto;
+  }
+  h1,
+  h2,
+  h3,
+  .titulo,
+  .font-serif {
+    font-weight: 700;
+    font-optical-sizing: auto;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  a {
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 1px;
+  }
+  :focus-visible {
+    outline: 3px solid var(--marca);
+    outline-offset: 3px;
+    border-radius: 10px;
+  }
+  ::selection {
+    background: var(--destaque);
+    color: var(--sobre-destaque);
+  }
+}
+
+@layer components {
+  /* Títulos de destaque: Archivo condensada e pesada */
+  .display {
+    font-size: clamp(2.5rem, 1.5rem + 4.2vw, 4.75rem);
+    font-weight: 720;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .display-2 {
+    font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+  }
+  .h2 {
+    font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem);
+  }
+  .h3 {
+    font-size: 1.3rem;
+    line-height: 1.15;
+  }
+  .lead {
+    font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
+    line-height: 1.5;
+    color: var(--tinta-2);
+    max-width: 40em;
+  }
+  .meta {
+    font-size: 0.85rem;
+    color: var(--tinta-2);
+  }
+  .numero {
+    font-variant-numeric: tabular-nums lining-nums;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  /* Coluna de leitura */
+  .prosa {
+    max-width: 42rem;
+    font-size: 1.05rem;
+    line-height: 1.7;
+  }
+  .prosa > * + * {
+    margin-top: 1em;
+  }
+  .prosa h2 {
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    margin-top: 2em;
+  }
+  .prosa h3 {
+    font-size: 1.25rem;
+    margin-top: 1.6em;
+  }
+  .prosa ul {
+    list-style: none;
+    padding: 0;
+  }
+  .prosa ul li {
+    position: relative;
+    padding-left: 1.5em;
+  }
+  .prosa ul li::before {
+    content: '';
+    position: absolute;
+    left: 0.3em;
+    top: 0.62em;
+    width: 0.45em;
+    height: 0.45em;
+    border-radius: 999px;
+    background: var(--marca);
+  }
+  .prosa ol {
+    padding-left: 1.3em;
+    list-style: decimal;
+  }
+  .prosa a {
+    color: var(--marca);
+    font-weight: 600;
+    text-decoration: underline;
+  }
+  .prosa strong {
+    font-weight: 700;
+  }
+
+  /* Botões */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.9rem;
+    padding: 0.7rem 1.25rem;
+    border-radius: 999px;
+    font-weight: 650;
+    font-size: 0.98rem;
+    line-height: 1.2;
+    text-decoration: none;
+    transition:
+      transform 140ms ease,
+      background-color 140ms ease,
+      border-color 140ms ease;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn-marca {
+    background: var(--marca-fundo);
+    color: var(--sobre-marca);
+  }
+  .btn-marca:hover {
+    background: var(--marca-escura);
+  }
+  .dark .btn-marca:hover {
+    background: #f08ab6;
+  }
+  .btn-linha {
+    border: 1.5px solid var(--linha);
+    color: var(--tinta);
+    background: var(--cartao);
+  }
+  .btn-linha:hover {
+    border-color: var(--marca);
+    color: var(--marca);
+  }
+
+  /* Cartões */
+  .cartao {
+    background: var(--cartao);
+    border: 1px solid var(--linha);
+    border-radius: 1.5rem;
+  }
+  .inclina {
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease,
+      border-color 180ms ease;
+  }
+  @media (hover: hover) {
+    .inclina:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--sombra);
+      border-color: color-mix(in oklab, var(--marca) 35%, var(--linha));
+    }
+  }
+
+  /* Selos: etiquetas sólidas, como as de prateleira */
+  .carimbo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0.34em 0.75em;
+    border-radius: 999px;
+    background: var(--destaque);
+    color: var(--sobre-destaque);
+    font-weight: 650;
+    font-size: 0.78rem;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .carimbo-grande {
+    font-size: 0.92rem;
+    padding: 0.42em 0.8em;
+  }
+  .selo-premium {
+    background: var(--marca-suave);
+    color: var(--marca-escura);
+  }
+  .selo-iniciantes {
+    background: var(--salvia);
+    color: var(--sobre-salvia);
+  }
+  .carimbo-exemplo {
+    background: transparent;
+    color: var(--tinta-2);
+    border: 1.5px dashed var(--tinta-2);
+  }
+
+  /* Nota colorida por faixa */
+  .nota-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.6em;
+    padding: 0.22em 0.5em;
+    border-radius: 0.8em;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .nota-a {
+    background: var(--nota-a-bg);
+    color: var(--nota-a-fg);
+  }
+  .nota-b {
+    background: var(--nota-b-bg);
+    color: var(--nota-b-fg);
+  }
+  .nota-c {
+    background: var(--nota-c-bg);
+    color: var(--nota-c-fg);
+  }
+  .nota-d {
+    background: var(--nota-d-bg);
+    color: var(--nota-d-fg);
+  }
+
+  .link-sublinhado {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  }
+  .link-sublinhado:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--linha);
+    background: var(--cartao);
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .chip:hover {
+    border-color: var(--marca);
+    color: var(--marca);
+  }
+
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Transições entre páginas (View Transitions nativas, sem JS)
+   ------------------------------------------------------------------ */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .inclina:hover {
+    transform: none !important;
+  }
+}

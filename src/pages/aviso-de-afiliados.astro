@@ -1,0 +1,16 @@
+---
+import Pagina from '../layouts/Pagina.astro';
+import { SITE } from '../lib/site.ts';
+---
+
+<Pagina titulo="Aviso de afiliados" descricao="Como o site ganha dinheiro e por que isso não muda nossas notas." atualizadoEm={new Date('2026-12-15')} href="/aviso-de-afiliados">
+  <p>O {SITE.nome} participa do <strong>Programa de Associados da Amazon</strong> e do <strong>Programa de Afiliados do Mercado Livre</strong>, programas que permitem que sites ganhem comissões ao indicar produtos da Amazon.com.br e do Mercado Livre.</p>
+  <p>Quando você clica em um botão como “Ver preço na Amazon” ou “Ver preço no Mercado Livre” e compra algo, podemos receber uma comissão. <strong>Você não paga nada a mais por isso.</strong></p>
+  <h2>O que isso muda nas nossas avaliações</h2>
+  <p>Nada. As notas seguem a <a href="/como-avaliamos">metodologia publicada</a>, e a comissão não depende de qual produto da lista você escolhe. Também recomendamos não comprar quando um produto não serve para você: está na seção “Melhor evitar se…” de cada ficha.</p>
+  <h2>Como identificar links de afiliado</h2>
+  <p>Todo link que leva à Amazon ou ao Mercado Livre é de afiliado. As páginas que têm esses links mostram um aviso no topo. Os links são marcados como patrocinados para os buscadores.</p>
+  <h2>Preços e disponibilidade</h2>
+  <p>Preços e disponibilidade são definidos por cada loja e podem mudar a qualquer momento. O valor que vale é o exibido na loja no momento da compra. A compra, a entrega, as trocas e o atendimento são feitos pela loja, não pelo {SITE.nome}.</p>
+  <p class="meta">Como associado da Amazon, recebemos por compras qualificadas.</p>
+</Pagina>

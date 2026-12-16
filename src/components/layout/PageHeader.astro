@@ -1,0 +1,27 @@
+---
+import Breadcrumbs from './Breadcrumbs.astro';
+import Stamp from '../review/Stamp.astro';
+import UpdatedAt from '../review/UpdatedAt.astro';
+
+export interface Props {
+  titulo: string;
+  descricao?: string | undefined;
+  migalhas: { nome: string; href: string }[];
+  exemplo?: boolean;
+  atualizadoEm?: Date | undefined;
+  revisadoPor?: string | undefined;
+  estreito?: boolean;
+}
+const { titulo, descricao, migalhas, exemplo = false, atualizadoEm, revisadoPor, estreito = false } = Astro.props;
+---
+
+<header class="mx-auto max-w-7xl px-5 pt-8 pb-10 sm:px-8 sm:pt-12">
+  <Breadcrumbs itens={migalhas} />
+  <div class:list={['mt-8', estreito ? 'max-w-[44rem]' : 'max-w-[62rem]']}>
+    {exemplo && <div class="mb-5"><Stamp selo="exemplo" /></div>}
+    <h1 class="display" data-pagefind-meta="title">{titulo}</h1>
+    {descricao && <p class="lead mt-6">{descricao}</p>}
+    {atualizadoEm && <div class="mt-6"><UpdatedAt atualizadoEm={atualizadoEm} revisadoPor={revisadoPor} /></div>}
+    <slot />
+  </div>
+</header>

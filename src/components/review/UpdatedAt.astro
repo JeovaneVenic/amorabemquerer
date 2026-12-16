@@ -1,0 +1,14 @@
+---
+import { dataExtensa, dataIso } from '../../lib/dates.ts';
+export interface Props {
+  atualizadoEm: Date;
+  revisadoPor?: string | undefined;
+}
+const { atualizadoEm, revisadoPor } = Astro.props;
+---
+
+<p class="meta flex flex-wrap items-center gap-x-4 gap-y-1">
+  <span>Atualizado em <time datetime={dataIso(atualizadoEm)}>{dataExtensa(atualizadoEm)}</time></span>
+  {revisadoPor && <span>Revisado por {revisadoPor}</span>}
+  <a href="/como-avaliamos" class="link-sublinhado">Como avaliamos</a>
+</p>

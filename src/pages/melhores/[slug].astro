@@ -1,0 +1,178 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/layout/PageHeader.astro';
+import Newsletter from '../../components/layout/Newsletter.astro';
+import VerdictBox from '../../components/review/VerdictBox.astro';
+import ScoreBars from '../../components/review/ScoreBars.astro';
+import ProsCons from '../../components/review/ProsCons.astro';
+import Stamp from '../../components/review/Stamp.astro';
+import ProductImage from '../../components/review/ProductImage.astro';
+import Faq from '../../components/review/Faq.astro';
+import ScoreChip from '../../components/review/ScoreChip.astro';
+import BotoesCompra from '../../components/affiliate/BotoesCompra.astro';
+import BuyerProfiles from '../../components/interactive/BuyerProfiles.astro';
+import ComparisonTable from '../../components/interactive/ComparisonTable.tsx';
+import { categoria, produto, produtos as buscarProdutos, resumo } from '../../lib/content.ts';
+import { notaGeral, FAIXA_ROTULO } from '../../lib/scoring.ts';
+import { breadcrumbs, faqPage } from '../../lib/jsonld.ts';
+
+export async function getStaticPaths() {
+  const rankings = await getCollection('rankings');
+  return rankings.map((r) => ({ params: { slug: r.id }, props: { ranking: r } }));
+}
+
+const { ranking } = Astro.props;
+const r = ranking.data;
+const { Content } = await render(ranking);
+const cat = await categoria(r.categoria);
+const vencedor = await produto(r.veredito.produto);
+const lista = await buscarProdutos(r.produtos.map((x) => x.produto));
+const itens = r.produtos.map((x, i) => {
+  const p = lista[i]!;
+  return { ...x, entry: p, nota: notaGeral(p.data.notas) };
+});
+const tabela = itens.map((x, i) => ({ ...resumo(x.entry), destaque: x.destaque, posicao: i }));
+
+const migalhas = [
+  { nome: 'Início', href: '/' },
+  { nome: cat.data.nome, href: `/categoria/${cat.id}` },
+  { nome: r.tituloCurto, href: `/melhores/${ranking.id}` },
+];
+const itemList = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: r.titulo,
+  itemListElement: itens.map((x, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    url: new URL(`/produto/${x.entry.id}`, Astro.site).toString(),
+    name: x.entry.data.nome,
+  })),
+};
+---
+
+<Base
+  titulo={r.titulo}
+  descricao={r.descricao}
+  tipo="article"
+  afiliados
+  noindex={r.exemplo}
+  atualizadoEm={r.atualizadoEm}
+  jsonld={[breadcrumbs(Astro.site!, migalhas), itemList, faqPage(r.faq)]}
+>
+  <article data-pagefind-body>
+    <PageHeader
+      titulo={r.titulo}
+      descricao={r.descricao}
+      migalhas={migalhas}
+      exemplo={r.exemplo}
+      atualizadoEm={r.atualizadoEm}
+      revisadoPor={r.revisadoPor}
+    />
+
+    <div class="mx-auto max-w-7xl px-5 sm:px-8">
+      <VerdictBox produto={vencedor} frase={r.veredito.frase} nota={notaGeral(vencedor.data.notas)} />
+    </div>
+
+    <section aria-labelledby="comparacao" class="mx-auto mt-20 max-w-7xl px-5 sm:px-8">
+      <div class="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_minmax(0,28rem)] xl:items-end">
+        <div>
+          <h2 id="comparacao" class="h2">Lado a lado</h2>
+          <p class="mt-2 max-w-[36em] text-tinta-2">
+            Todas as notas vão de 0 a 10. Toque em um produto para ver a ficha com a explicação de cada nota.
+          </p>
+        </div>
+        <BuyerProfiles perfis={r.perfis} />
+      </div>
+      <div class="mt-8">
+        <ComparisonTable client:visible itens={tabela} criterios={r.criterios} />
+      </div>
+    </section>
+
+    <section aria-labelledby="fichas" class="mx-auto mt-24 max-w-7xl px-5 sm:px-8">
+      <h2 id="fichas" class="h2">Produto por produto</h2>
+      <ol data-fichas class="mt-10 flex flex-col gap-16">
+        {
+          itens.map((x, i) => {
+            const p = x.entry.data;
+            return (
+              <li data-ficha={x.entry.id} data-posicao={i} id={x.entry.id} class="scroll-mt-28">
+                <article class="grid grid-cols-1 gap-8 border-t border-linha pt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+                  <div>
+                    <div class="flex items-center gap-3">
+                      <span data-numero class="numero grid size-12 place-items-center rounded-full bg-marca-fundo text-[1.6rem] leading-none text-sobre-marca" aria-hidden="true">
+                        {i + 1}
+                      </span>
+                      <p class="meta">{x.destaque}</p>
+                    </div>
+                    <h3 class="mt-4 text-[clamp(1.6rem,1.3rem+1.2vw,2.2rem)]">
+                      <a href={`/produto/${x.entry.id}`} class="hover:underline">{p.nome}</a>
+                    </h3>
+                    <p class="meta mt-1">{p.marca}</p>
+                    <div class="relative mt-6">
+                      <ProductImage nome={p.nome} marca={p.marca} alt={p.imagem?.alt ?? p.nome} oficial={p.imagem?.oficial} />
+                      <div class="absolute top-3 left-3 flex flex-wrap gap-2">
+                        {p.selos.map((s) => <Stamp selo={s} />)}
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="flex flex-wrap items-end justify-between gap-4">
+                      <ScoreChip nota={x.nota} tamanho="g" rotulo contar />
+                      <p class="meta">Faixa de preço: {FAIXA_ROTULO[p.faixaPreco]}</p>
+                    </div>
+                    <p class="mt-5 text-[1.05rem]">{x.comentario}</p>
+                    <div class="mt-6">
+                      <ScoreBars notas={p.notas} />
+                    </div>
+                    <div class="mt-6">
+                      <ProsCons pros={p.pros} contras={p.contras} />
+                    </div>
+                    <div class="mt-6 flex flex-wrap items-center gap-4">
+                      <BotoesCompra produto={p} />
+                      <a href={`/produto/${x.entry.id}`} class="link-sublinhado font-medium">
+                        Ficha completa
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              </li>
+            );
+          })
+        }
+      </ol>
+    </section>
+
+    <section aria-label="Como escolher" class="mx-auto mt-24 max-w-7xl px-5 sm:px-8">
+      <div class="prosa mx-auto lg:mx-0 lg:ml-[calc((100%-40rem)/2)]">
+        <Content />
+      </div>
+    </section>
+
+    {
+      r.quiz && (
+        <section class="mx-auto mt-20 max-w-7xl px-5 sm:px-8" data-pagefind-ignore>
+          <a
+            href={`/quiz/${r.quiz}`}
+            class="inclina flex flex-col gap-4 rounded-2xl bg-destaque p-7 text-sobre-destaque sm:flex-row sm:items-center sm:justify-between sm:p-10"
+          >
+            <span>
+              <span class="block text-[clamp(1.6rem,1.2rem+1.6vw,2.4rem)] leading-tight font-extrabold">Ainda em dúvida?</span>
+              <span class="mt-1 block opacity-90">Responda 5 perguntas e receba uma recomendação com o porquê.</span>
+            </span>
+            <span class="btn shrink-0 bg-tinta text-papel">Fazer o quiz</span>
+          </a>
+        </section>
+      )
+    }
+
+    <div class="mx-auto mt-24 max-w-[48rem] px-5 sm:px-8">
+      <Faq faq={r.faq} />
+    </div>
+  </article>
+
+  <div class="mx-auto mt-20 max-w-[48rem] px-5 sm:px-8">
+    <Newsletter />
+  </div>
+</Base>

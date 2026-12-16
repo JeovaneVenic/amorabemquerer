@@ -1,0 +1,25 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/layout/PageHeader.astro';
+import { porAtualizacao } from '../../lib/content.ts';
+import { dataExtensa } from '../../lib/dates.ts';
+const guias = (await getCollection('guias')).sort(porAtualizacao);
+---
+
+<Base titulo="Guias de compra" descricao="O que observar antes de comprar, explicado sem enrolação.">
+  <PageHeader titulo="Guias de compra" descricao="O que observar antes de comprar, explicado sem enrolação." migalhas={[{ nome: 'Início', href: '/' }, { nome: 'Guias', href: '/guias' }]} />
+  <ul class="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-5 sm:px-8 md:grid-cols-2">
+    {
+      guias.map((g) => (
+        <li>
+          <a href={`/guias/${g.id}`} class="cartao inclina flex h-full flex-col p-7">
+            <span class="font-serif text-[1.6rem] leading-tight">{g.data.titulo}</span>
+            <span class="mt-2 text-tinta-2">{g.data.descricao}</span>
+            <span class="meta mt-auto pt-5">Atualizado em {dataExtensa(g.data.atualizadoEm)}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Base>

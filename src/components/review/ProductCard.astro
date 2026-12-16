@@ -1,0 +1,33 @@
+---
+import ProductImage from './ProductImage.astro';
+import Stamp from './Stamp.astro';
+import ScoreChip from './ScoreChip.astro';
+import { notaGeral } from '../../lib/scoring.ts';
+import type { ProdutoEntry } from '../../lib/content.ts';
+
+export interface Props {
+  produto: ProdutoEntry;
+  destaque?: string | undefined;
+}
+const { produto, destaque } = Astro.props;
+const p = produto.data;
+const nota = notaGeral(p.notas);
+---
+
+<article class="cartao inclina relative flex flex-col p-3">
+  <div class="relative">
+    <ProductImage nome={p.nome} marca={p.marca} alt={p.imagem?.alt ?? `Ilustração de ${p.nome}`} oficial={p.imagem?.oficial} />
+    {p.selos[0] && <div class="absolute top-2.5 left-2.5"><Stamp selo={p.selos[0]} /></div>}
+  </div>
+  <div class="flex flex-1 flex-col px-1.5 pt-3 pb-1">
+    {destaque && <p class="meta font-semibold text-marca">{destaque}</p>}
+    <h3 class="mt-0.5 text-[1.15rem] leading-tight">
+      <a href={`/produto/${produto.id}`} class="after:absolute after:inset-0 hover:underline">{p.nome}</a>
+    </h3>
+    <p class="mt-1.5 line-clamp-2 text-[0.9rem] text-tinta-2">{p.resumo}</p>
+    <div class="mt-auto flex items-center justify-between pt-3">
+      <ScoreChip nota={nota} />
+      <span class="meta">Ver análise</span>
+    </div>
+  </div>
+</article>

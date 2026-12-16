@@ -1,0 +1,194 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Newsletter from '../components/layout/Newsletter.astro';
+import ProductCard from '../components/review/ProductCard.astro';
+import ProductImage from '../components/review/ProductImage.astro';
+import ScoreChip from '../components/review/ScoreChip.astro';
+import { porAtualizacao, produto } from '../lib/content.ts';
+import { notaGeral } from '../lib/scoring.ts';
+import { dataExtensa } from '../lib/dates.ts';
+import { SITE } from '../lib/site.ts';
+
+const rankings = (await getCollection('rankings')).sort(porAtualizacao);
+const emAlta = rankings.find((r) => r.data.emAlta) ?? rankings[0];
+const vencedor = emAlta ? await produto(emAlta.data.veredito.produto) : undefined;
+const comparativo = (await getCollection('comparativos')).sort(porAtualizacao)[0];
+const guia = (await getCollection('guias')).sort(porAtualizacao)[0];
+const ofertas = (await getCollection('produtos')).filter((p) => p.data.oferta).slice(0, 4);
+const quiz = (await getCollection('quizzes'))[0];
+const categorias = (await getCollection('categorias')).sort((a, b) => a.data.ordem - b.data.ordem);
+
+const buscasEmAlta = [
+  ...rankings.slice(0, 3).map((r) => ({ rotulo: r.data.tituloCurto, href: `/melhores/${r.id}` })),
+  ...categorias.map((c) => ({ rotulo: c.data.nome, href: `/categoria/${c.id}` })),
+  { rotulo: 'Ofertas da semana', href: '/ofertas' },
+];
+
+// Contagem regressiva (valor de build; o script abaixo atualiza no navegador).
+function contagem(agora: Date) {
+  const ano = agora.getFullYear();
+  const dia = 864e5;
+  const hoje = new Date(ano, agora.getMonth(), agora.getDate());
+  const natal = new Date(ano, 11, 25);
+  if (hoje < natal) return { n: Math.round((natal.getTime() - hoje.getTime()) / dia), ate: 'o Natal' };
+  return { n: Math.round((new Date(ano + 1, 0, 1).getTime() - hoje.getTime()) / dia), ate: 'o Ano-Novo' };
+}
+const c = contagem(new Date());
+---
+
+<Base titulo={SITE.nome} descricao={SITE.descricao}>
+  <section class="mx-auto max-w-7xl px-3 pt-4 sm:px-6 sm:pt-6" aria-labelledby="h-home">
+    <div class="grid grid-cols-1 gap-8 rounded-[2rem] bg-papel-2 px-5 py-10 sm:rounded-[2.5rem] sm:px-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-end lg:px-14">
+      <div>
+        <h1 id="h-home" class="display max-w-[11em]">Compre com calma. A gente já comparou.</h1>
+        <p class="lead mt-5">Notas explicadas, um veredito claro e o produto certo para a sua casa e para quem você gosta. Tudo em menos de 2 minutos.</p>
+        <button
+          type="button"
+          data-abrir-busca
+          class="mt-8 flex h-14 w-full max-w-2xl items-center gap-3 rounded-full border border-linha bg-cartao pr-2 pl-5 text-left text-[1.05rem] text-tinta-2 shadow-cartao hover:border-marca"
+        >
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" class="text-marca"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          O que você quer comprar?
+          <span class="btn btn-marca ml-auto hidden min-h-10 px-5 text-[0.9rem] sm:inline-flex">Buscar</span>
+        </button>
+        <div class="mt-5 flex flex-wrap items-center gap-2">
+          <span class="meta mr-1 font-medium">Em alta:</span>
+          {buscasEmAlta.map((b) => <a href={b.href} class="chip">{b.rotulo}</a>)}
+        </div>
+      </div>
+      <aside class="grid grid-cols-2 gap-3 lg:grid-cols-1" aria-label="Fim de ano">
+        <div class="flex flex-col items-center rounded-t-full rounded-b-[1.75rem] bg-marca-fundo px-4 pt-10 pb-6 text-center text-sobre-marca lg:pt-14">
+          <p class="text-[0.9rem] font-medium opacity-90">Faltam</p>
+          <p class="numero text-[3.6rem] leading-none" data-dias data-contar={c.n}>{c.n}</p>
+          <p class="mt-1 font-semibold">dias para <span data-ate>{c.ate}</span></p>
+        </div>
+        {
+          quiz && (
+            <a href={`/quiz/${quiz.id}`} class="inclina flex flex-col justify-between rounded-[1.75rem] bg-destaque p-5 text-sobre-destaque">
+              <span class="text-[1.3rem] leading-tight font-bold tracking-[-0.02em]">Não sabe qual escolher?</span>
+              <span class="mt-2 text-[0.92rem] font-semibold underline underline-offset-4">Faça o quiz de {quiz.data.perguntas.length} perguntas</span>
+            </a>
+          )
+        }
+      </aside>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 pt-14 sm:px-8" aria-labelledby="em-alta">
+    <div class="flex items-end justify-between gap-4">
+      <h2 id="em-alta" class="h2">Em alta agora</h2>
+      <a href="/categoria/decoracao-de-natal" class="link-sublinhado font-semibold">Ver tudo de Natal</a>
+    </div>
+    <div class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      {
+        emAlta && vencedor && (
+          <a href={`/melhores/${emAlta.id}`} class="cartao inclina grid grid-cols-1 gap-5 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:p-5">
+            <ProductImage nome={vencedor.data.nome} marca={vencedor.data.marca} alt={vencedor.data.imagem?.alt ?? vencedor.data.nome} oficial={vencedor.data.imagem?.oficial} prioridade />
+            <span class="flex flex-col">
+              <span class="meta font-semibold text-marca">Ranking{emAlta.data.exemplo ? ', exemplo' : ''}</span>
+              <span class="mt-1 block text-[clamp(1.5rem,1.2rem+1.2vw,2.1rem)] leading-[1.02] font-extrabold">{emAlta.data.titulo}</span>
+              <span class="meta mt-2 block">{emAlta.data.produtos.length} produtos comparados. Atualizado em {dataExtensa(emAlta.data.atualizadoEm)}.</span>
+              <span class="mt-auto flex items-center gap-3 border-t border-linha pt-4">
+                <ScoreChip nota={notaGeral(vencedor.data.notas)} />
+                <span class="text-[0.92rem]"><span class="block text-tinta-2">Nossa escolha</span><span class="font-bold">{vencedor.data.nome}</span></span>
+              </span>
+            </span>
+          </a>
+        )
+      }
+      <div class="grid grid-cols-1 gap-4">
+        {
+          comparativo && (
+            <a href={`/comparar/${comparativo.id}`} class="cartao inclina flex flex-col p-5">
+              <span class="meta font-semibold text-marca">Comparativo{comparativo.data.exemplo ? ', exemplo' : ''}</span>
+              <span class="mt-1 text-[1.25rem] leading-tight font-extrabold">{comparativo.data.titulo}</span>
+              <span class="meta mt-auto pt-3">Ou monte o seu no <span class="font-semibold text-tinta underline">Comparar dois</span></span>
+            </a>
+          )
+        }
+        {
+          guia && (
+            <a href={`/guias/${guia.id}`} class="cartao inclina flex flex-col p-5">
+              <span class="meta font-semibold text-marca">Guia de compra{guia.data.exemplo ? ', exemplo' : ''}</span>
+              <span class="mt-1 text-[1.25rem] leading-tight font-extrabold">{guia.data.titulo}</span>
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  {
+    ofertas.length > 0 && (
+      <section class="mx-auto max-w-7xl px-4 pt-14 sm:px-8" aria-labelledby="ofertas">
+        <div class="flex items-end justify-between gap-4">
+          <h2 id="ofertas" class="h2">Vale conferir o preço</h2>
+          <a href="/ofertas" class="link-sublinhado font-semibold">Ver todas</a>
+        </div>
+        <div class="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {ofertas.map((p) => <ProductCard produto={p} />)}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="mx-auto max-w-7xl px-4 pt-14 sm:px-8" aria-labelledby="cats">
+    <h2 id="cats" class="h2">Navegue por categoria</h2>
+    <ul class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {
+        categorias.map((cat) => (
+          <li>
+            <a href={`/categoria/${cat.id}`} class="cartao inclina flex items-center justify-between gap-4 p-5">
+              <span>
+                <span class="block text-[1.25rem] font-extrabold">{cat.data.nome}</span>
+                <span class="meta mt-1 block line-clamp-2">{cat.data.descricao}</span>
+              </span>
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" class="shrink-0 text-marca"><path d="m7 4 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="mx-auto mt-16 max-w-7xl px-4 sm:px-8" aria-labelledby="como">
+    <div class="rounded-2xl bg-papel-2 p-6 sm:p-10">
+      <h2 id="como" class="h2">Por que confiar nas nossas notas</h2>
+      <ul class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-3">
+        <li class="flex gap-3">
+          <span class="nota-chip nota-a h-fit text-[1rem]">0–10</span>
+          <span><span class="block font-bold">Nota com explicação</span><span class="text-[0.95rem] text-tinta-2">Cada critério diz de onde veio a nota.</span></span>
+        </li>
+        <li class="flex gap-3">
+          <span class="nota-chip nota-c h-fit text-[1rem]">±</span>
+          <span><span class="block font-bold">Prós e contras de verdade</span><span class="text-[0.95rem] text-tinta-2">Também dizemos para quem não vale a pena.</span></span>
+        </li>
+        <li class="flex gap-3">
+          <span class="nota-chip nota-b h-fit text-[1rem]">✓</span>
+          <span><span class="block font-bold">Revisão humana</span><span class="text-[0.95rem] text-tinta-2">Texto com apoio de IA, revisado por uma pessoa.</span></span>
+        </li>
+      </ul>
+      <p class="mt-6"><a href="/como-avaliamos" class="link-sublinhado font-semibold">Veja como avaliamos</a></p>
+    </div>
+  </section>
+
+  <div class="mx-auto mt-16 max-w-7xl px-4 sm:px-8"><Newsletter variante="destaque" /></div>
+</Base>
+
+<script>
+  // Atualiza a contagem com a data do navegador (o HTML traz o valor do build).
+  const el = document.querySelector<HTMLElement>('[data-dias]');
+  const ate = document.querySelector<HTMLElement>('[data-ate]');
+  if (el && ate) {
+    const agora = new Date();
+    const ano = agora.getFullYear();
+    const hoje = new Date(ano, agora.getMonth(), agora.getDate()).getTime();
+    const natal = new Date(ano, 11, 25).getTime();
+    const dia = 864e5;
+    const [n, alvo] = hoje < natal ? [Math.round((natal - hoje) / dia), 'o Natal'] : [Math.round((new Date(ano + 1, 0, 1).getTime() - hoje) / dia), 'o Ano-Novo'];
+    el.textContent = String(n);
+    el.dataset.contar = String(n);
+    ate.textContent = alvo;
+  }
+</script>

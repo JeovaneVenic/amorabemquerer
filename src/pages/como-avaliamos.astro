@@ -1,0 +1,43 @@
+---
+import Pagina from '../layouts/Pagina.astro';
+import { SITE } from '../lib/site.ts';
+---
+
+<Pagina titulo="Como avaliamos" descricao="Nossa metodologia: critérios, notas de 0 a 10, de onde vêm os dados e como usamos IA com revisão humana." atualizadoEm={new Date('2026-12-15')} href="/como-avaliamos">
+  <p>O {SITE.nome} existe para quem já decidiu comprar e quer escolher o produto certo rápido. Esta página explica exatamente como chegamos a cada nota e a cada veredito.</p>
+
+  <h2>O que fazemos e o que não fazemos</h2>
+  <p>Comparamos produtos a partir de <strong>especificações declaradas pelos fabricantes</strong>, informações públicas das páginas de venda, manuais, certificações e padrões de reclamação públicos. <strong>Não dizemos que testamos um produto quando não testamos.</strong> Se um dia fizermos testes próprios, a matéria vai dizer isso de forma explícita, com o método usado.</p>
+  <p>Não publicamos depoimentos nem avaliações de usuários inventados. Também não copiamos notas de outros sites.</p>
+
+  <h2>Critérios e notas</h2>
+  <p>Antes de olhar qualquer produto, definimos os critérios que importam naquela categoria (por exemplo, brilho e durabilidade para luzes de Natal) e o peso de cada um.</p>
+  <ul>
+    <li>Cada critério recebe uma nota de <strong>0 a 10</strong>.</li>
+    <li>Toda nota traz uma explicação curta de onde ela veio. Você vê essa explicação tocando no critério, nas fichas.</li>
+    <li>A <strong>nota geral</strong> é a média ponderada das notas por critério, com uma casa decimal.</li>
+    <li>A faixa de preço (mais em conta, intermediária, mais cara) é relativa aos produtos da mesma comparação e não entra na nota.</li>
+  </ul>
+
+  <h2>Selos</h2>
+  <ul>
+    <li><strong>Melhor custo-benefício</strong>: a melhor nota geral entre os produtos de faixa de preço mais baixa.</li>
+    <li><strong>Escolha premium</strong>: a melhor nota geral sem considerar preço.</li>
+    <li><strong>Para iniciantes</strong>: a melhor nota em facilidade de uso, com nota geral aceitável.</li>
+  </ul>
+
+  <h2>Preços</h2>
+  <p>Não mostramos preços fixos, porque eles mudam várias vezes ao dia. Os botões levam ao preço atual na Amazon ou no Mercado Livre. Quando passarmos a exibir preço, ele virá direto da loja, com a data e a hora da consulta.</p>
+
+  <h2>Uso de inteligência artificial</h2>
+  <p>Este conteúdo é <strong>produzido com apoio de IA</strong>: usamos ferramentas de IA para organizar especificações, rascunhar textos e conferir consistência entre notas e explicações. <strong>Toda matéria é revisada por uma pessoa antes de ser publicada</strong>, e o nome de quem revisou aparece no topo. A pessoa revisora confere os dados nas fontes, ajusta o texto e pode mudar qualquer nota.</p>
+
+  <h2>Atualização</h2>
+  <p>Cada matéria mostra a data da última atualização. Revisamos rankings sempre que um produto sai de linha, muda de versão ou quando surge uma alternativa relevante.</p>
+
+  <h2>Dinheiro e independência</h2>
+  <p>Ganhamos comissão quando você compra na Amazon ou no Mercado Livre a partir dos nossos links. A comissão não entra na nota: a ordem dos produtos vem dos critérios explicados acima, e nenhum fabricante ou loja paga para aparecer ou para mudar uma nota. Veja o <a href="/aviso-de-afiliados">aviso de afiliados</a>.</p>
+
+  <h2>Achou um erro?</h2>
+  <p>Escreva para <a href={`mailto:${SITE.contato}`}>{SITE.contato}</a>. Corrigimos e registramos a data da atualização.</p>
+</Pagina>

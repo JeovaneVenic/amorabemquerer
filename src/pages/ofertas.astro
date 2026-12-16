@@ -1,0 +1,55 @@
+---
+/**
+ * Ofertas: curadoria sem preço fixo (regra do Amazon Associados).
+ * TODO(creators-api): quando a API estiver ligada, mostrar preço atual + horário da consulta
+ * e ordenar pela maior queda de preço. O BotoesCompra já aceita a prop `preco`.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/layout/PageHeader.astro';
+import ProductImage from '../components/review/ProductImage.astro';
+import Stamp from '../components/review/Stamp.astro';
+import BotoesCompra from '../components/affiliate/BotoesCompra.astro';
+import { formatarNota, notaGeral } from '../lib/scoring.ts';
+
+const ofertas = (await getCollection('produtos'))
+  .filter((p) => p.data.oferta)
+  .sort((a, b) => b.data.atualizadoEm.getTime() - a.data.atualizadoEm.getTime());
+---
+
+<Base titulo="Ofertas da semana" descricao="Produtos bem avaliados que valem a pena conferir o preço agora. Seleção atualizada toda semana." afiliados>
+  <PageHeader
+    titulo="Vale conferir o preço"
+    descricao="Produtos bem avaliados que separamos nesta semana. Não mostramos preço aqui porque ele muda a toda hora: o botão leva direto ao valor atual na Amazon."
+    migalhas={[{ nome: 'Início', href: '/' }, { nome: 'Ofertas', href: '/ofertas' }]}
+  />
+  <section class="mx-auto max-w-7xl px-5 sm:px-8" aria-label="Lista de ofertas">
+    {
+      ofertas.length === 0 ? (
+        <p class="rounded-3xl bg-papel-2 p-8 text-center">A seleção desta semana sai em breve. Enquanto isso, veja os <a class="link-sublinhado" href="/categoria/decoracao-de-natal">rankings de Natal</a>.</p>
+      ) : (
+        <ul class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {ofertas.map((p) => {
+            const n = notaGeral(p.data.notas);
+            return (
+              <li class="cartao flex flex-col p-4">
+                <div class="relative">
+                  <ProductImage nome={p.data.nome} marca={p.data.marca} alt={p.data.imagem?.alt ?? p.data.nome} oficial={p.data.imagem?.oficial} />
+                  {p.data.selos[0] && <div class="absolute top-3 right-3"><Stamp selo={p.data.selos[0]} /></div>}
+                </div>
+                <div class="flex flex-1 flex-col px-2 pt-4 pb-2">
+                  <h2 class="h3"><a href={`/produto/${p.id}`} class="hover:underline">{p.data.nome}</a></h2>
+                  <p class="mt-2 text-[0.93rem] text-tinta-2">{p.data.oferta!.motivo}</p>
+                  <div class="mt-auto flex items-center justify-between gap-3 pt-5">
+                    <p class="flex items-baseline gap-1"><span class="numero text-[1.8rem]">{formatarNota(n)}</span><span class="meta">de 10</span></p>
+                    <BotoesCompra produto={p.data} />
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )
+    }
+  </section>
+</Base>

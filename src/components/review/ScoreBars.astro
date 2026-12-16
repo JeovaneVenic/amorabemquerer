@@ -1,0 +1,63 @@
+---
+/**
+ * Barras de nota por critério (0 a 10). Cada barra abre a explicação de onde a nota veio.
+ */
+import { formatarNota } from '../../lib/scoring.ts';
+
+export interface Props {
+  notas: { criterio: string; nota: number; explicacao: string }[];
+}
+const { notas } = Astro.props;
+---
+
+<ul class="divide-y divide-linha border-y border-linha" data-barras>
+  {
+    notas.map((n) => (
+      <li>
+        <details class="group">
+          <summary class="grid cursor-pointer list-none grid-cols-[minmax(6.5rem,10rem)_1fr_auto] items-center gap-3 sm:gap-4 py-3.5 [&::-webkit-details-marker]:hidden">
+            <span class="text-[0.95rem] font-medium">{n.criterio}</span>
+            <span class="relative h-2.5 overflow-hidden rounded-full bg-linha/60" aria-hidden="true">
+              <span
+                class="barra absolute inset-y-0 left-0 rounded-full bg-marca-fundo"
+                style={`--alvo:${n.nota * 10}%`}
+              />
+            </span>
+            <span class="flex items-center gap-2">
+              <span class="numero w-9 text-right text-[1.2rem]">
+                <span class="sr-only">{n.criterio}: nota </span>
+                {formatarNota(n.nota)}
+              </span>
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" class="text-tinta-2 transition-transform group-open:rotate-180">
+                <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+              <span class="sr-only">Ver de onde veio a nota</span>
+            </span>
+          </summary>
+          <p class="pb-4 text-[0.92rem] text-tinta-2 sm:pl-[10.5rem]">{n.explicacao}</p>
+        </details>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .barra {
+    width: var(--alvo);
+    transform-origin: left;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .barra {
+        animation: encher linear both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 30%;
+      }
+    }
+  }
+  @keyframes encher {
+    from {
+      transform: scaleX(0);
+    }
+  }
+</style>

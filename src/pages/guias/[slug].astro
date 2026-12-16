@@ -1,0 +1,80 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/layout/PageHeader.astro';
+import Newsletter from '../../components/layout/Newsletter.astro';
+import ProductCard from '../../components/review/ProductCard.astro';
+import Faq from '../../components/review/Faq.astro';
+import { categoria, produtos as buscarProdutos } from '../../lib/content.ts';
+import { breadcrumbs, faqPage } from '../../lib/jsonld.ts';
+
+export async function getStaticPaths() {
+  const guias = await getCollection('guias');
+  return guias.map((g) => ({ params: { slug: g.id }, props: { guia: g } }));
+}
+
+const { guia } = Astro.props;
+const g = guia.data;
+const { Content } = await render(guia);
+const cat = await categoria(g.categoria);
+const relacionados = await buscarProdutos(g.produtosRelacionados);
+const rankings = (await getCollection('rankings')).filter((r) => g.rankingsRelacionados.includes(r.id));
+const temAfiliados = relacionados.length > 0;
+
+const migalhas = [
+  { nome: 'Início', href: '/' },
+  { nome: 'Guias', href: '/guias' },
+  { nome: g.titulo.replace(/ \(EXEMPLO\)/, ''), href: `/guias/${guia.id}` },
+];
+---
+
+<Base
+  titulo={g.titulo}
+  descricao={g.descricao}
+  tipo="article"
+  afiliados={temAfiliados}
+  noindex={g.exemplo}
+  atualizadoEm={g.atualizadoEm}
+  jsonld={[breadcrumbs(Astro.site!, migalhas), faqPage(g.faq)]}
+>
+  <article data-pagefind-body>
+    <PageHeader titulo={g.titulo} descricao={g.descricao} migalhas={migalhas} exemplo={g.exemplo} atualizadoEm={g.atualizadoEm} revisadoPor={g.revisadoPor} estreito>
+      <p class="meta mt-3">Categoria: <a href={`/categoria/${cat.id}`} class="link-sublinhado">{cat.data.nome}</a></p>
+    </PageHeader>
+    <div class="mx-auto max-w-7xl px-5 sm:px-8">
+      <div class="prosa"><Content /></div>
+    </div>
+
+    {
+      rankings.length > 0 && (
+        <section aria-labelledby="rk" class="mx-auto mt-16 max-w-7xl px-5 sm:px-8">
+          <h2 id="rk" class="h2">Já sabe o que quer? Veja o ranking</h2>
+          <ul class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+            {rankings.map((r) => (
+              <li>
+                <a href={`/melhores/${r.id}`} class="cartao inclina block p-6">
+                  <span class="block font-serif text-[1.4rem] leading-tight">{r.data.titulo}</span>
+                  <span class="meta mt-2 block">{r.data.produtos.length} produtos comparados</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      relacionados.length > 0 && (
+        <section aria-labelledby="rel" class="mx-auto mt-16 max-w-7xl px-5 sm:px-8">
+          <h2 id="rel" class="h2">Produtos citados</h2>
+          <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {relacionados.map((p) => <ProductCard produto={p} />)}
+          </div>
+        </section>
+      )
+    }
+
+    <div class="mx-auto mt-20 max-w-[48rem] px-5 sm:px-8"><Faq faq={g.faq} /></div>
+  </article>
+  <div class="mx-auto mt-20 max-w-[48rem] px-5 sm:px-8"><Newsletter /></div>
+</Base>
